@@ -1,0 +1,6 @@
+# 互帮医 - 就医帮扶平台 依赖
+# 核心功能仅需 Python 标准库（http.server, json, os, sys, socket, argparse）
+# 以下为可选依赖：
+
+# 公网隧道（可选）：pip install pyngrok
+# pyngrok

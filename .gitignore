@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+help_data.json
+~$*.docx
+~$*.tmp
+*.apk
+system_architecture.png

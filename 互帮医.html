@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>互帮医 - 就医帮扶平台</title>
+<style>
+/* ==================== CSS Variables & Reset ==================== */
+:root {
+  --primary: #1565C0;
+  --primary-light: #42A5F5;
+  --primary-dark: #0D47A1;
+  --accent: #00897B;
+  --success: #43A047;
+  --warning: #EF6C00;
+  --danger: #E53935;
+  --purple: #7B1FA2;
+  --bg: #ECEFF1;
+  --bg-dark: #CFD8DC;
+  --surface: #FFFFFF;
+  --text-primary: #263238;
+  --text-secondary: #607D8B;
+  --text-light: #90A4AE;
+  --border: #B0BEC5;
+  --header-bg: #0D47A1;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 8px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+}
+
+/* ==================== Main Container ==================== */
+#app {
+  width: 100%;
+  max-width: 960px;
+  min-height: 600px;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== Top Bar ==================== */
+.topbar {
+  background: var(--header-bg);
+  color: white;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  flex-shrink: 0;
+}
+.topbar .back-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: white;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.topbar .back-btn:hover { background: rgba(255,255,255,0.25); }
+.topbar .back-btn:active { transform: scale(0.93); }
+.topbar .back-btn.hidden { visibility: hidden; pointer-events: none; }
+.topbar .title-area { flex:1; min-width:0; }
+.topbar .title-area .main-title { font-size:17px; font-weight:700; }
+.topbar .title-area .sub-title  { font-size:12px; color:#B3E5FC; margin-top:2px; }
+
+/* ==================== Connection Indicator ==================== */
+#connDot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #4CAF50;
+  margin-right: 4px;
+  animation: pulse 2s infinite;
+}
+#connDot.offline { background: #F44336; animation: none; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+/* ==================== Content Area ==================== */
+.content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--bg);
+}
+
+/* ==================== Cards ==================== */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-header {
+  background: var(--primary);
+  color: white;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-header.accent { background: var(--accent); }
+.card-header.warning { background: var(--warning); }
+.card-header.danger  { background: var(--danger); }
+.card-header.purple  { background: var(--purple); }
+.card-header.light   { background: var(--primary-light); }
+.card-body { padding: 16px; }
+
+/* ==================== Forms ==================== */
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.form-row label {
+  width: 80px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.form-row input, .form-row select, .form-row textarea {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #FAFAFA;
+  transition: var(--transition);
+  outline: none;
+}
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(66,165,245,0.12);
+}
+.form-row textarea { resize: vertical; min-height: 80px; }
+
+/* ==================== Buttons ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  white-space: nowrap;
+}
+.btn:hover  { filter: brightness(1.12); transform: translateY(-1px); }
+.btn:active { filter: brightness(0.92); transform: translateY(0); }
+.btn-primary { background: var(--primary); color: white; }
+.btn-success { background: var(--success); color: white; }
+.btn-warning { background: var(--warning); color: white; }
+.btn-danger  { background: var(--danger);  color: white; }
+.btn-accent  { background: var(--accent);  color: white; }
+.btn-purple  { background: var(--purple);  color: white; }
+.btn-gray    { background: var(--text-secondary); color: white; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-lg { padding: 12px 28px; font-size: 15px; }
+.btn-block { width: 100%; justify-content: center; }
+
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ==================== Tables ==================== */
+.table-wrap { overflow-x: auto; max-height: 400px; overflow-y: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+table thead { position: sticky; top: 0; z-index: 1; }
+table th {
+  background: var(--primary);
+  color: white;
+  padding: 10px 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #E0E0E0;
+  text-align: center;
+  font-size: 12px;
+}
+table tbody tr { cursor: pointer; transition: var(--transition); }
+table tbody tr:hover { background: #E3F2FD; }
+table tbody tr.selected { background: #BBDEFB; outline: 2px solid var(--primary-light); }
+
+/* ==================== Toast ==================== */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  animation: slideIn 0.3s ease;
+  max-width: 380px;
+  pointer-events: auto;
+}
+.toast.info    { background: var(--primary); }
+.toast.success { background: var(--success); }
+.toast.warning { background: var(--warning); }
+.toast.error   { background: var(--danger); }
+@keyframes slideIn { from { transform: translateX(120%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+
+/* ==================== Status Bar ==================== */
+.statusbar {
+  background: var(--bg-dark);
+  padding: 6px 16px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ==================== Home Page Hero ==================== */
+.hero {
+  text-align: center;
+  padding: 30px 10px;
+}
+.hero .icon { font-size: 60px; margin-bottom: 12px; }
+.hero h2 { font-size: 22px; color: var(--text-primary); margin-bottom: 4px; }
+.hero p  { font-size: 13px; color: var(--text-secondary); }
+
+/* ==================== Tags ==================== */
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-patient    { background: #E3F2FD; color: var(--primary); }
+.tag-volunteer  { background: #E0F2F1; color: var(--accent); }
+.tag-pending    { background: #FFF3E0; color: var(--warning); }
+.tag-ongoing    { background: #E8F5E9; color: var(--success); }
+.tag-done       { background: #F3E5F5; color: var(--purple); }
+
+/* ==================== Detail Fields ==================== */
+.detail-field { display: flex; padding: 6px 0; align-items: baseline; }
+.detail-field .d-label { width: 90px; font-size: 12px; color: var(--text-secondary); text-align: right; flex-shrink: 0; }
+.detail-field .d-value { flex:1; font-size: 13px; padding-left: 10px; }
+
+/* ==================== Comment Area ==================== */
+.comment-list { max-height: 280px; overflow-y: auto; }
+.comment-item {
+  background: #F5F5F5;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+.comment-item .c-header { font-size: 11px; color: var(--primary); margin-bottom: 4px; font-weight: 600; }
+.comment-item .c-body   { font-size: 13px; color: var(--text-primary); }
+
+/* ==================== Modal ==================== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  width: 90%;
+  max-width: 580px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: scaleIn 0.25s ease;
+}
+@keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+@keyframes scaleIn { from { transform:scale(0.9); opacity:0; } to { transform:scale(1); opacity:1; } }
+
+/* ==================== Radio Buttons ==================== */
+.radio-group { display: flex; gap: 20px; }
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  transition: var(--transition);
+  user-select: none;
+}
+.radio-group label:hover { border-color: var(--primary-light); }
+.radio-group label:has(input:checked) { border-color: var(--primary); background: #E3F2FD; }
+.radio-group input[type="radio"] { accent-color: var(--primary); }
+
+/* ==================== Notice ==================== */
+.notice-item { display: flex; gap: 10px; padding: 8px 0; align-items: flex-start; }
+.notice-item .n-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.notice-item .n-text { font-size: 13px; line-height: 1.6; }
+
+/* ==================== Vote Stats ==================== */
+.vote-stats { display: flex; gap: 30px; justify-content: center; padding: 12px; }
+.vote-stat { text-align: center; }
+.vote-stat .vs-num { font-size: 24px; font-weight: 700; }
+.vote-stat .vs-label { font-size: 11px; color: var(--text-secondary); }
+
+/* ==================== Helpers ==================== */
+.mt-2 { margin-top: 8px; }
+.mb-2 { margin-bottom: 8px; }
+.text-center { text-align: center; }
+.text-muted { color: var(--text-secondary); font-size: 12px; }
+.divider { border-top: 1px solid var(--border); margin: 10px 0; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty-state { text-align: center; padding: 30px; color: var(--text-light); font-size: 13px; }
+
+/* ==================== Responsive ==================== */
+@media (max-width: 640px) {
+  #app { max-width: 100%; border-radius: 0; }
+  .content { padding: 10px; }
+  .form-row { flex-direction: column; align-items: stretch; }
+  .form-row label { width: auto; text-align: left; }
+  table { font-size: 10px; }
+  table th, table td { padding: 6px 3px; }
+  .topbar { padding: 10px 12px; }
+  .topbar .main-title { font-size: 14px; }
+  .btn { padding: 7px 12px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Top Bar -->
+  <div class="topbar" id="topbar">
+    <button class="back-btn hidden" id="backBtn" title="返回上一步" onclick="goBack()">←</button>
+    <div class="title-area">
+      <div class="main-title" id="pageTitle">🏥 互帮医 · 就医帮扶平台</div>
+      <div class="sub-title" id="pageSubtitle">患者求助 · 志愿者帮扶 · 全民监督 · 社区共享</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="content"></div>
+
+  <!-- Status Bar -->
+  <div class="statusbar" id="statusbar">
+    <span><span id="connDot"></span>🏥 互帮医 v2.0 服务器版</span>
+    <span id="statusRight">在线用户：0 人</span>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Modal Container -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+// ==================== 数据层（通过服务器 API） ====================
+const API_BASE = '/api/data';
+
+// 本地数据缓存
+let data = {
+  user_info: {},
+  help_orders: [],
+  report_list: [],
+  vote_list: [],
+  shared_posts: [],
+  order_id_auto: 1001,
+  report_id_auto: 2001,
+  post_id_auto: 3001
+};
+
+let serverAvailable = true;
+let saveTimer = null;
+
+// 从服务器加载数据
+async function loadData() {
+  try {
+    const resp = await fetch(API_BASE);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const serverData = await resp.json();
+    // 合并服务端数据
+    data.user_info = serverData.user_info || {};
+    data.help_orders = serverData.help_orders || [];
+    data.report_list = serverData.report_list || [];
+    data.vote_list = serverData.vote_list || [];
+    data.shared_posts = serverData.shared_posts || [];
+    data.order_id_auto = serverData.order_id_auto || 1001;
+    data.report_id_auto = serverData.report_id_auto || 2001;
+    data.post_id_auto = serverData.post_id_auto || 3001;
+    serverAvailable = true;
+    setOnline(true);
+    console.log('[数据] 从服务器加载成功');
+    return true;
+  } catch (e) {
+    console.warn('[数据] 服务器连接失败，使用本地缓存:', e.message);
+    serverAvailable = false;
+    setOnline(false);
+    return false;
+  }
+}
+
+// 保存数据到服务器（带防抖）
+function saveData() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const resp = await fetch(API_BASE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(data)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      serverAvailable = true;
+      setOnline(true);
+      console.log('[数据] 已保存到服务器');
+    } catch (e) {
+      console.warn('[数据] 保存失败:', e.message);
+      serverAvailable = false;
+      setOnline(false);
+    }
+  }, 200); // 200ms 防抖
+}
+
+// 立即保存（关键操作）
+async function saveDataNow() {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  try {
+    const resp = await fetch(API_BASE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    serverAvailable = true;
+    setOnline(true);
+    console.log('[数据] 已立即保存到服务器');
+  } catch (e) {
+    console.warn('[数据] 立即保存失败:', e.message);
+    serverAvailable = false;
+    setOnline(false);
+  }
+}
+
+// 连接状态指示器
+function setOnline(online) {
+  const dot = document.getElementById('connDot');
+  if (dot) {
+    dot.className = online ? '' : 'offline';
+    dot.title = online ? '服务器已连接' : '服务器未连接，数据仅保存在本地内存中';
+  }
+}
+
+// 定期自动刷新数据（多用户同步）
+let autoRefreshTimer = null;
+function startAutoRefresh() {
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(async () => {
+    if (serverAvailable) {
+      await loadData();
+      // 刷新当前页面的数据展示
+      refreshCurrentView();
+    }
+  }, 5000); // 每5秒同步一次
+}
+
+function refreshCurrentView() {
+  // 尝试刷新当前面板的数据
+  if (typeof refreshPOrders === 'function') { try { refreshPOrders(); } catch(e){} }
+  if (typeof refreshVOrders === 'function') { try { refreshVOrders(); } catch(e){} }
+  if (typeof refreshReports === 'function') { try { refreshReports(); } catch(e){} }
+  if (typeof refreshPosts === 'function') { try { refreshPosts(); } catch(e){} }
+  updateStatus();
+}
+
+// ==================== 导航 ====================
+let navStack = [];
+let currentUser = null;
+let currentRole = null;
+
+function pushPanel(renderFn, title, subtitle) {
+  navStack.push({ renderFn, title, subtitle });
+  renderPanel(renderFn, title, subtitle);
+}
+
+function replacePanel(renderFn, title, subtitle) {
+  if (navStack.length > 0) navStack[navStack.length - 1] = { renderFn, title, subtitle };
+  else navStack.push({ renderFn, title, subtitle });
+  renderPanel(renderFn, title, subtitle);
+}
+
+function goBack() {
+  if (navStack.length <= 1) return;
+  navStack.pop();
+  const prev = navStack[navStack.length - 1];
+  renderPanel(prev.renderFn, prev.title, prev.subtitle);
+}
+
+function renderPanel(renderFn, title, subtitle) {
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSubtitle').textContent = subtitle || '';
+  const backBtn = document.getElementById('backBtn');
+  if (navStack.length > 1) backBtn.classList.remove('hidden');
+  else backBtn.classList.add('hidden');
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  renderFn(content);
+  // 滚动到顶部
+  content.scrollTop = 0;
+}
+
+// ==================== Toast 通知 ====================
+function showToast(msg, type) {
+  type = type || 'info';
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(function() { toast.remove(); }, 2500);
+}
+
+// ==================== Modal ====================
+function showModal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ==================== 工具函数 ====================
+function now() {
+  var d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0') + ' ' +
+    String(d.getHours()).padStart(2,'0') + ':' +
+    String(d.getMinutes()).padStart(2,'0');
+}
+
+function updateStatus() {
+  var count = Object.keys(data.user_info).length;
+  document.getElementById('statusRight').textContent =
+    '在线用户：' + count + ' 人  |  订单：' + data.help_orders.length +
+    '  |  帖子：' + data.shared_posts.length;
+}
+
+// ==================== 面板：首页 ====================
+function panelHome(container) {
+  container.innerHTML =
+    '<div class="card" style="flex:1; display:flex; align-items:center; justify-content:center;">' +
+      '<div class="hero">' +
+        '<div class="icon">🏥</div>' +
+        '<h2>欢迎使用互帮医平台</h2>' +
+        '<p style="margin-bottom:24px;">患者求助 · 志愿者帮扶 · 全民监督 · 社区共享</p>' +
+        '<div class="btn-group" style="justify-content:center;">' +
+          '<button class="btn btn-primary btn-lg" onclick="pushPanel(panelRegister,\'📝 用户注册\',\'加入互帮医帮扶平台\')">📝 用户注册</button>' +
+          '<button class="btn btn-success btn-lg" onclick="pushPanel(panelLogin,\'🔐 用户登录\',\'欢迎回到互帮医帮扶平台\')">🔐 账号登录</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+// ==================== 面板：使用须知 ====================
+function panelNotice(container) {
+  var rules = [
+    ['📌','本平台为就医帮扶辅助工具，严禁发布虚假求助、虚假帮扶。'],
+    ['🔍','志愿者可查看订单详情，并举报患者虚假信息。'],
+    ['🛡️','患者可查看接单志愿者，并举报虚假帮扶行为。'],
+    ['🗳️','平台设有【举报核查中心】，全体用户可参与全民投票判定。'],
+    ['✋','每人对同一条举报仅可投票一次，请理性投票、公正判断。'],
+    ['📋','核查中心内点击举报条目，可查看举报+对应订单完整详情。'],
+    ['📱','手机号为注册必填项，发布求助可选择是否对外公开。'],
+    ['⚖️','恶意举报、刷票行为会被记录，请遵守平台规则。'],
+    ['💬','登录后可进入【社区共享广场】，发布经验帖、参与评论交流。'],
+    ['🔒','请勿泄露他人隐私信息。继续使用即代表同意以上条款。']
+  ];
+  var html = '<div class="card"><div class="card-header">📜 使用前注意事项</div><div class="card-body">';
+  for (var i = 0; i < rules.length; i++) {
+    html += '<div class="notice-item"><span class="n-icon">' + rules[i][0] + '</span><span class="n-text">' + rules[i][1] + '</span></div>';
+  }
+  html += '</div></div>' +
+    '<button class="btn btn-success btn-lg" style="align-self:center;" onclick="goBack()">✅ 我已阅读并同意</button>';
+  container.innerHTML = html;
+}
+
+// ==================== 面板：注册 ====================
+function panelRegister(container) {
+  container.innerHTML =
+    '<div class="card">' +
+      '<div class="card-header">📝 用户注册</div>' +
+      '<div class="card-body">' +
+        '<div class="form-row"><label>账  号：</label><input id="regAcc" placeholder="请输入账号"></div>' +
+        '<div class="form-row"><label>密  码：</label><input id="regPwd" type="password" placeholder="请输入密码"></div>' +
+        '<div class="form-row"><label>姓  名：</label><input id="regName" placeholder="请输入姓名"></div>' +
+        '<div class="form-row"><label>手机号：</label><input id="regPhone" placeholder="请输入手机号"></div>' +
+        '<div class="form-row"><label>身  份：</label>' +
+          '<div class="radio-group">' +
+            '<label><input type="radio" name="regRole" value="patient" checked><span>🏥 患者</span></label>' +
+            '<label><input type="radio" name="regRole" value="volunteer"><span>🤝 志愿者</span></label>' +
+          '</div>' +
+        '</div>' +
+        '<button class="btn btn-primary btn-block" onclick="doRegister()">✅ 注册并自动登录</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function doRegister() {
+  var acc = document.getElementById('regAcc').value.trim();
+  var pwd = document.getElementById('regPwd').value.trim();
+  var name = document.getElementById('regName').value.trim();
+  var phone = document.getElementById('regPhone').value.trim();
+  var roleEls = document.getElementsByName('regRole');
+  var role = 'patient';
+  for (var i = 0; i < roleEls.length; i++) {
+    if (roleEls[i].checked) { role = roleEls[i].value; break; }
+  }
+
+  if (!acc || !pwd || !name || !phone) return showToast('账号、密码、姓名、手机号均不能为空', 'warning');
+  if (data.user_info[acc]) return showToast('账号已存在，请更换账号', 'error');
+
+  data.user_info[acc] = { pwd: pwd, role: role, name: name, phone: phone };
+  saveDataNow();
+  currentUser = name;
+  currentRole = role;
+  updateStatus();
+  showToast('注册成功！欢迎 ' + name, 'success');
+
+  if (role === 'patient') pushPanel(panelPatient, '🏥 患者中心', '欢迎您，' + name);
+  else pushPanel(panelVolunteer, '🤝 志愿者中心', '欢迎您，' + name);
+}
+
+// ==================== 面板：登录 ====================
+function panelLogin(container) {
+  container.innerHTML =
+    '<div class="card">' +
+      '<div class="card-header">🔐 用户登录</div>' +
+      '<div class="card-body">' +
+        '<div class="form-row"><label>账  号：</label><input id="loginAcc" placeholder="请输入账号"></div>' +
+        '<div class="form-row"><label>密  码：</label><input id="loginPwd" type="password" placeholder="请输入密码"></div>' +
+        '<button class="btn btn-success btn-block" onclick="doLogin()">🔓 登  录</button>' +
+        '<p class="text-center text-muted mt-2">还没有账号？<a href="javascript:void(0)" onclick="replacePanel(panelRegister,\'📝 用户注册\',\'加入互帮医帮扶平台\')">立即注册</a></p>' +
+      '</div>' +
+    '</div>';
+}
+
+function doLogin() {
+  var acc = document.getElementById('loginAcc').value.trim();
+  var pwd = document.getElementById('loginPwd').value.trim();
+
+  if (!data.user_info[acc] || data.user_info[acc].pwd !== pwd) {
+    return showToast('账号或密码错误', 'error');
+  }
+  var user = data.user_info[acc];
+  currentUser = user.name;
+  currentRole = user.role;
+  updateStatus();
+  showToast('登录成功！欢迎回来，' + user.name, 'success');
+
+  if (user.role === 'patient') pushPanel(panelPatient, '🏥 患者中心', '欢迎您，' + user.name);
+  else pushPanel(panelVolunteer, '🤝 志愿者中心', '欢迎您，' + user.name);
+}
+
+// ==================== 面板：患者中心 ====================
+function panelPatient(container) {
+  if (!currentUser || currentRole !== 'patient') {
+    pushPanel(panelHome, '🏥 互帮医 · 就医帮扶平台', '患者求助 · 志愿者帮扶 · 全民监督 · 社区共享');
+    return;
+  }
+  var userEntry = null;
+  var userKeys = Object.keys(data.user_info);
+  for (var i = 0; i < userKeys.length; i++) {
+    if (data.user_info[userKeys[i]].name === currentUser) {
+      userEntry = data.user_info[userKeys[i]];
+      break;
+    }
+  }
+  var phone = userEntry ? userEntry.phone : '';
+
+  container.innerHTML =
+    '<div class="flex-wrap" style="justify-content:space-between;align-items:center;">' +
+      '<div class="btn-group">' +
+        '<button class="btn btn-purple" onclick="pushPanel(panelCheckCenter,\'📋 举报核查中心\',\'全民参与 · 公正投票\')">📋 举报核查中心</button>' +
+        '<button class="btn btn-accent" onclick="pushPanel(panelCommunity,\'💬 社区共享广场\',\'经验分享 · 互帮互助\')">💬 社区共享广场</button>' +
+      '</div>' +
+      '<span class="text-muted">📞 手机：' + (phone || '未设置') + '</span>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-header accent">📝 发布就医求助</div>' +
+      '<div class="card-body">' +
+        '<div class="form-row"><label>就诊医院：</label><input id="pHospital" placeholder="请输入就诊医院"></div>' +
+        '<div class="form-row"><label>病情简述：</label><input id="pDesc" placeholder="请简述病情"></div>' +
+        '<div class="form-row"><label>帮扶需求：</label><input id="pNeed" placeholder="请输入需要的帮助"></div>' +
+        '<button class="btn btn-warning" onclick="publishOrder()">📤 提交求助</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-header">📋 我的求助订单（点击选中，再次点击查看详情）</div>' +
+      '<div class="table-wrap" style="max-height:300px;">' +
+        '<table><thead><tr><th>订单ID</th><th>就诊医院</th><th>帮扶需求</th><th>联系电话</th><th>志愿者</th><th>状态</th></tr></thead>' +
+        '<tbody id="pOrderTbody"></tbody></table>' +
+      '</div>' +
+      '<div class="card-body flex-wrap">' +
+        '<button class="btn btn-danger btn-sm" onclick="reportVolunteer()">🚨 举报虚假帮扶</button>' +
+        '<button class="btn btn-primary btn-sm" onclick="refreshPOrders()">🔄 刷新订单</button>' +
+        '<button class="btn btn-gray btn-sm" onclick="logout()">↩ 退出登录</button>' +
+      '</div>' +
+    '</div>';
+  refreshPOrders();
+}
+
+function publishOrder() {
+  var hos = document.getElementById('pHospital').value.trim();
+  var desc = document.getElementById('pDesc').value.trim();
+  var need = document.getElementById('pNeed').value.trim();
+  if (!hos || !desc || !need) return showToast('内容不可空', 'warning');
+
+  var userEntry = null;
+  var userKeys = Object.keys(data.user_info);
+  for (var i = 0; i < userKeys.length; i++) {
+    if (data.user_info[userKeys[i]].name === currentUser) {
+      userEntry = data.user_info[userKeys[i]];
+      break;
+    }
+  }
+  var phone = userEntry ? userEntry.phone : '';
+  var usePhone = confirm('是否在求助信息中附带您的联系手机号(' + phone + ')？\n（方便志愿者联系）');
+  var newOrder = {
+    oid: data.order_id_auto++,
+    p_account: userKeys[0] || '',
+    p_name: currentUser,
+    hospital: hos,
+    desc: desc,
+    need: need,
+    phone: usePhone ? phone : '',
+    vol_name: '未接单',
+    status: '待接单'
+  };
+  data.help_orders.push(newOrder);
+  saveDataNow();
+  showToast('求助发布成功！订单号：' + newOrder.oid, 'success');
+  document.getElementById('pHospital').value = '';
+  document.getElementById('pDesc').value = '';
+  document.getElementById('pNeed').value = '';
+  refreshPOrders();
+}
+
+function refreshPOrders() {
+  var tbody = document.getElementById('pOrderTbody');
+  if (!tbody) return;
+  var myOrders = [];
+  for (var i = 0; i < data.help_orders.length; i++) {
+    if (data.help_orders[i].p_name === currentUser) myOrders.push(data.help_orders[i]);
+  }
+  if (myOrders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无求助订单</td></tr>';
+    return;
+  }
+  var html = '';
+  for (var j = 0; j < myOrders.length; j++) {
+    var o = myOrders[j];
+    var tagClass = o.status === '已完成' ? 'done' : (o.status === '帮扶中' ? 'ongoing' : 'pending');
+    html += '<tr data-oid="' + o.oid + '" onclick="selectRow(this)" ondblclick="showOrderDetail(' + o.oid + ')">' +
+      '<td>' + o.oid + '</td><td>' + o.hospital + '</td><td>' + o.need + '</td>' +
+      '<td>' + (o.phone || '未填写') + '</td><td>' + o.vol_name + '</td>' +
+      '<td><span class="tag tag-' + tagClass + '">' + o.status + '</span></td></tr>';
+  }
+  tbody.innerHTML = html;
+  updateStatus();
+}
+
+var selectedOrderRow = null;
+function selectRow(tr) {
+  if (selectedOrderRow) selectedOrderRow.classList.remove('selected');
+  selectedOrderRow = tr;
+  tr.classList.add('selected');
+}
+
+function reportVolunteer() {
+  if (!selectedOrderRow) return showToast('请先在下方表格点击选中一条订单', 'warning');
+  var oid = parseInt(selectedOrderRow.dataset.oid);
+  var order = null;
+  for (var i = 0; i < data.help_orders.length; i++) {
+    if (data.help_orders[i].oid === oid) { order = data.help_orders[i]; break; }
+  }
+  if (!order) return;
+  if (order.vol_name === '未接单') return showToast('该订单暂无志愿者接单，无法举报', 'warning');
+  if (order.status === '已完成') return showToast('订单已结束，不可举报', 'warning');
+  if (!confirm('确定要举报志愿者【' + order.vol_name + '】虚假帮扶吗？')) return;
+
+  var newReport = {
+    rid: data.report_id_auto++,
+    order_id: oid,
+    report_type: '举报志愿者虚假帮扶',
+    report_user: currentUser,
+    target_name: order.vol_name
+  };
+  data.report_list.push(newReport);
+  saveDataNow();
+  showToast('举报已提交，可前往核查中心参与投票！', 'success');
+}
+
+// ==================== 面板：志愿者中心 ====================
+function panelVolunteer(container) {
+  if (!currentUser || currentRole !== 'volunteer') {
+    pushPanel(panelHome, '🏥 互帮医 · 就医帮扶平台', '患者求助 · 志愿者帮扶 · 全民监督 · 社区共享');
+    return;
+  }
+  container.innerHTML =
+    '<div class="flex-wrap" style="justify-content:space-between;align-items:center;">' +
+      '<div class="btn-group">' +
+        '<button class="btn btn-purple" onclick="pushPanel(panelCheckCenter,\'📋 举报核查中心\',\'全民参与 · 公正投票\')">📋 举报核查中心</button>' +
+        '<button class="btn btn-accent" onclick="pushPanel(panelCommunity,\'💬 社区共享广场\',\'经验分享 · 互帮互助\')">💬 社区共享广场</button>' +
+      '</div>' +
+      '<div class="btn-group">' +
+        '<button class="btn btn-primary btn-sm" onclick="refreshVOrders()">🔄 刷新</button>' +
+        '<button class="btn btn-success btn-sm" onclick="takeOrder()">🤝 接单</button>' +
+        '<button class="btn btn-warning btn-sm" onclick="finishOrder()">✅ 完成</button>' +
+        '<button class="btn btn-gray btn-sm" onclick="logout()">↩ 退出</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-header">📋 全部求助订单（选中后点击上方按钮操作）</div>' +
+      '<div class="table-wrap" style="max-height:420px;">' +
+        '<table><thead><tr><th>订单ID</th><th>患者</th><th>就诊医院</th><th>帮扶需求</th><th>联系电话</th><th>志愿者</th><th>状态</th></tr></thead>' +
+        '<tbody id="vOrderTbody"></tbody></table>' +
+      '</div>' +
+      '<div class="card-body text-muted">💡 点击选中订单，然后点击上方"接单"/"完成"按钮操作  |  双击查看详情</div>' +
+    '</div>';
+  refreshVOrders();
+}
+
+function refreshVOrders() {
+  var tbody = document.getElementById('vOrderTbody');
+  if (!tbody) return;
+  if (data.help_orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">暂无求助订单</td></tr>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < data.help_orders.length; i++) {
+    var o = data.help_orders[i];
+    var tagClass = o.status === '已完成' ? 'done' : (o.status === '帮扶中' ? 'ongoing' : 'pending');
+    html += '<tr data-oid="' + o.oid + '" onclick="selectVRow(this)" ondblclick="showOrderDetail(' + o.oid + ')">' +
+      '<td>' + o.oid + '</td><td>' + o.p_name + '</td><td>' + o.hospital + '</td>' +
+      '<td>' + o.need + '</td><td>' + (o.phone || '无') + '</td>' +
+      '<td>' + o.vol_name + '</td>' +
+      '<td><span class="tag tag-' + tagClass + '">' + o.status + '</span></td></tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+var selectedVRow = null;
+function selectVRow(tr) {
+  if (selectedVRow) selectedVRow.classList.remove('selected');
+  selectedVRow = tr;
+  tr.classList.add('selected');
+}
+
+function takeOrder() {
+  if (!selectedVRow) return showToast('请先在下方表格点击选中一条【待接单】订单', 'warning');
+  var oid = parseInt(selectedVRow.dataset.oid);
+  var order = null;
+  for (var i = 0; i < data.help_orders.length; i++) {
+    if (data.help_orders[i].oid === oid) { order = data.help_orders[i]; break; }
+  }
+  if (!order || order.status !== '待接单') return showToast('该订单已被接单或状态不符', 'error');
+  order.status = '帮扶中';
+  order.vol_name = currentUser;
+  saveDataNow();
+  showToast('已接管患者帮扶！', 'success');
+  refreshVOrders();
+}
+
+function finishOrder() {
+  if (!selectedVRow) return showToast('请先选中自己正在帮扶的订单', 'warning');
+  var oid = parseInt(selectedVRow.dataset.oid);
+  var order = null;
+  for (var i = 0; i < data.help_orders.length; i++) {
+    if (data.help_orders[i].oid === oid) { order = data.help_orders[i]; break; }
+  }
+  if (!order || order.status !== '帮扶中' || order.vol_name !== currentUser) {
+    return showToast('只能完结本人正在帮扶中的订单', 'error');
+  }
+  order.status = '已完成';
+  saveDataNow();
+  showToast('帮扶已结束！', 'success');
+  refreshVOrders();
+}
+
+// ==================== 订单详情（模态框） ====================
+function showOrderDetail(oid) {
+  var order = null;
+  for (var i = 0; i < data.help_orders.length; i++) {
+    if (data.help_orders[i].oid === oid) { order = data.help_orders[i]; break; }
+  }
+  if (!order) return;
+
+  var statusColor = order.status === '已完成' ? 'var(--success)' : (order.status === '帮扶中' ? 'var(--warning)' : 'var(--text-secondary)');
+  var fields = [
+    ['订单编号', order.oid], ['患者姓名', order.p_name], ['就诊医院', order.hospital],
+    ['病情简述', order.desc], ['帮扶需求', order.need], ['联系电话', order.phone || '未公开'],
+    ['当前接单', order.vol_name], ['订单状态', order.status]
+  ];
+
+  var html = '<div style="background:' + statusColor + ';height:4px;"></div><div class="card-body">';
+  for (var i = 0; i < fields.length; i++) {
+    html += '<div class="detail-field"><span class="d-label">' + fields[i][0] + '：</span><span class="d-value">' + fields[i][1] + '</span></div>';
+  }
+
+  if (currentRole === 'volunteer') {
+    html += '<div class="divider"></div>' +
+      '<button class="btn btn-danger btn-sm" onclick="reportPatientFromDetail(' + oid + ')">🚨 举报患者虚假信息</button>';
+  }
+  html += '</div><div class="card-body" style="padding-top:0;text-align:right;">' +
+    '<button class="btn btn-gray btn-sm" onclick="closeModal()">✖ 关闭</button></div>';
+
+  showModal('<div class="card-header">📄 求助订单详情</div>' + html);
+}
+
+function reportPatientFromDetail(oid) {
+  var order = null;
+  for (var i = 0; i < data.help_orders.length; i++) {
+    if (data.help_orders[i].oid === oid) { order = data.help_orders[i]; break; }
+  }
+  if (!order) return;
+  closeModal();
+  setTimeout(function() {
+    if (!confirm('确定举报患者【' + order.p_name + '】发布虚假求助信息吗？')) return;
+    var newReport = {
+      rid: data.report_id_auto++,
+      order_id: oid,
+      report_type: '举报患者虚假求助信息',
+      report_user: currentUser,
+      target_name: order.p_name
+    };
+    data.report_list.push(newReport);
+    saveDataNow();
+    showToast('举报已提交，可前往核查中心参与投票！', 'success');
+  }, 300);
+}
+
+// ==================== 面板：举报核查中心 ====================
+function panelCheckCenter(container) {
+  container.innerHTML =
+    '<div class="card">' +
+      '<div class="card-header purple">📋 举报记录列表（点击选中后操作，再次点击查看详情）</div>' +
+      '<div class="table-wrap" style="max-height:350px;">' +
+        '<table><thead><tr><th>举报ID</th><th>举报类型</th><th>举报人</th><th>被举报对象</th></tr></thead>' +
+        '<tbody id="reportTbody"></tbody></table>' +
+      '</div>' +
+      '<div class="card-body text-muted">💡 选中举报条目后使用下方按钮投票  |  每人每举报仅限一票</div>' +
+    '</div>' +
+    '<div class="btn-group" style="justify-content:center;">' +
+      '<button class="btn btn-success" onclick="voteReport(\'agree\')">✅ 支持举报（属实）</button>' +
+      '<button class="btn btn-danger" onclick="voteReport(\'disagree\')">❌ 反对举报（恶意）</button>' +
+      '<button class="btn btn-primary" onclick="refreshReports()">🔄 刷新列表</button>' +
+      '<button class="btn btn-gray" onclick="goBack()">↩ 返回</button>' +
+    '</div>' +
+    '<button class="btn btn-accent btn-sm" onclick="showSelectedReportDetail()" style="align-self:center;">📄 查看选中举报详情</button>';
+  refreshReports();
+}
+
+var selectedReportRow = null;
+function refreshReports() {
+  var tbody = document.getElementById('reportTbody');
+  if (!tbody) return;
+  if (data.report_list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">暂无举报记录</td></tr>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < data.report_list.length; i++) {
+    var r = data.report_list[i];
+    html += '<tr data-rid="' + r.rid + '" onclick="selectReportRow(this)" ondblclick="showReportDetailModal(' + r.rid + ')">' +
+      '<td>' + r.rid + '</td><td>' + r.report_type + '</td><td>' + r.report_user + '</td><td>' + r.target_name + '</td></tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function selectReportRow(tr) {
+  if (selectedReportRow) selectedReportRow.classList.remove('selected');
+  selectedReportRow = tr;
+  tr.classList.add('selected');
+}
+
+function showSelectedReportDetail() {
+  if (!selectedReportRow) return showToast('请先选中一条举报记录', 'warning');
+  showReportDetailModal(parseInt(selectedReportRow.dataset.rid));
+}
+
+function voteReport(voteType) {
+  if (!selectedReportRow) return showToast('请先选中一条举报记录', 'warning');
+  var rid = parseInt(selectedReportRow.dataset.rid);
+
+  for (var i = 0; i < data.vote_list.length; i++) {
+    if (data.vote_list[i].report_id === rid && data.vote_list[i].username === currentUser) {
+      return showToast('您已对此条举报投过票，每人仅限一票！', 'warning');
+    }
+  }
+  data.vote_list.push({ report_id: rid, username: currentUser, vote: voteType });
+  saveDataNow();
+  showToast('投票成功！感谢您的参与。', 'success');
+  refreshReports();
+}
+
+function showReportDetailModal(rid) {
+  var rpt = null;
+  for (var i = 0; i < data.report_list.length; i++) {
+    if (data.report_list[i].rid === rid) { rpt = data.report_list[i]; break; }
+  }
+  if (!rpt) return;
+
+  var order = null;
+  for (var j = 0; j < data.help_orders.length; j++) {
+    if (data.help_orders[j].oid === rpt.order_id) { order = data.help_orders[j]; break; }
+  }
+
+  var agreeCount = 0, disagreeCount = 0;
+  for (var k = 0; k < data.vote_list.length; k++) {
+    var v = data.vote_list[k];
+    if (v.report_id === rid) {
+      if (v.vote === 'agree') agreeCount++;
+      else disagreeCount++;
+    }
+  }
+  var total = agreeCount + disagreeCount;
+  var agreePct = total > 0 ? Math.round(agreeCount / total * 100) : 0;
+
+  var html = '<div class="card-header">📄 举报详细信息</div><div class="card-body">' +
+    '<div style="background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:12px;margin-bottom:10px;">' +
+      '<strong>举报编号：</strong>' + rpt.rid + ' &nbsp;&nbsp; <strong>举报类型：</strong>' + rpt.report_type + '<br>' +
+      '<strong>举报人：</strong>' + rpt.report_user + ' &nbsp;&nbsp; <strong>被举报对象：</strong>' + rpt.target_name +
+    '</div>';
+
+  if (order) {
+    html += '<div style="background:#E3F2FD;border:1px solid #90CAF9;border-radius:6px;padding:12px;margin-bottom:10px;">' +
+      '<strong>订单编号：</strong>' + order.oid + ' &nbsp;&nbsp; <strong>就诊医院：</strong>' + order.hospital + '<br>' +
+      '<strong>患者：</strong>' + order.p_name + ' &nbsp;&nbsp; <strong>志愿者：</strong>' + order.vol_name + '<br>' +
+      '<strong>病情：</strong>' + order.desc + '<br>' +
+      '<strong>需求：</strong>' + order.need + '<br>' +
+      '<strong>状态：</strong>' + order.status +
+    '</div>';
+  }
+
+  html += '<div class="vote-stats">' +
+    '<div class="vote-stat" style="color:var(--success);"><div class="vs-num">' + agreeCount + '</div><div class="vs-label">✅ 支持票</div></div>' +
+    '<div class="vote-stat" style="color:var(--danger);"><div class="vs-num">' + disagreeCount + '</div><div class="vs-label">❌ 反对票</div></div>' +
+    (total > 0 ? '<div class="vote-stat" style="color:var(--primary);"><div class="vs-num">' + agreePct + '%</div><div class="vs-label">支持率</div></div>' : '') +
+  '</div></div>' +
+  '<div class="card-body" style="padding-top:0;text-align:right;">' +
+    '<button class="btn btn-gray btn-sm" onclick="closeModal()">✖ 关闭</button></div>';
+
+  showModal(html);
+}
+
+// ==================== 面板：社区共享广场 ====================
+function panelCommunity(container) {
+  container.innerHTML =
+    '<div class="card">' +
+      '<div class="card-header accent">✍️ 发布新帖</div>' +
+      '<div class="card-body">' +
+        '<div class="form-row"><label>标题：</label><input id="postTitle" placeholder="请输入帖子标题"></div>' +
+        '<div class="form-row"><label>内容：</label><textarea id="postContent" placeholder="请输入帖子内容" rows="4"></textarea></div>' +
+        '<div class="btn-group">' +
+          '<button class="btn btn-warning" onclick="publishPost()">📤 发布帖子</button>' +
+          '<button class="btn btn-primary" onclick="refreshPosts()">🔄 刷新列表</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-header">📋 社区帖子列表（点击查看详情并评论）</div>' +
+      '<div class="table-wrap" style="max-height:320px;">' +
+        '<table><thead><tr><th>编号</th><th>帖子标题</th><th>发布者</th><th>身份</th><th>回复</th><th>发布时间</th></tr></thead>' +
+        '<tbody id="postTbody"></tbody></table>' +
+      '</div>' +
+      '<div class="card-body text-muted">💡 点击帖子查看详情并发表评论  |  所有用户均可参与讨论</div>' +
+    '</div>' +
+    '<button class="btn btn-gray btn-sm" style="align-self:flex-start;" onclick="goBack()">↩ 返回</button>';
+  refreshPosts();
+}
+
+function refreshPosts() {
+  var tbody = document.getElementById('postTbody');
+  if (!tbody) return;
+  if (data.shared_posts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无帖子，快来发布第一条吧！</td></tr>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < data.shared_posts.length; i++) {
+    var p = data.shared_posts[i];
+    var roleDisp = p.role === 'patient' ? '🏥 患者' : '🤝 志愿者';
+    html += '<tr data-pid="' + p.pid + '" onclick="showPostDetail(' + p.pid + ')" style="cursor:pointer;">' +
+      '<td>' + p.pid + '</td><td style="text-align:left;">' + p.title + '</td><td>' + p.author + '</td>' +
+      '<td>' + roleDisp + '</td><td>' + (p.comments || []).length + '</td><td>' + p.timestamp + '</td></tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function publishPost() {
+  var title = document.getElementById('postTitle').value.trim();
+  var content = document.getElementById('postContent').value.trim();
+  if (!title || !content) return showToast('标题和内容均不能为空', 'warning');
+
+  var newPost = {
+    pid: data.post_id_auto++,
+    author: currentUser,
+    role: currentRole,
+    title: title,
+    content: content,
+    timestamp: now(),
+    comments: []
+  };
+  data.shared_posts.unshift(newPost);
+  saveDataNow();
+  showToast('帖子已发布到社区共享广场！', 'success');
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+  refreshPosts();
+}
+
+function showPostDetail(pid) {
+  var post = null;
+  for (var i = 0; i < data.shared_posts.length; i++) {
+    if (data.shared_posts[i].pid === pid) { post = data.shared_posts[i]; break; }
+  }
+  if (!post) return;
+
+  var roleIcon = post.role === 'patient' ? '🏥' : '🤝';
+  var roleText = post.role === 'patient' ? '患者' : '志愿者';
+  var comments = post.comments || [];
+
+  var commentsHtml = '';
+  if (comments.length === 0) {
+    commentsHtml = '<p class="empty-state">暂无评论，快来发表第一条评论吧！</p>';
+  } else {
+    for (var i = 0; i < comments.length; i++) {
+      var c = comments[i];
+      var cIcon = c.role === 'patient' ? '🏥' : '🤝';
+      var cRole = c.role === 'patient' ? '患者' : '志愿者';
+      commentsHtml += '<div class="comment-item"><div class="c-header">' + cIcon + ' ' + c.author + '（' + cRole + '） · ' + c.timestamp + '</div><div class="c-body">' + c.content + '</div></div>';
+    }
+  }
+
+  var html =
+    '<div class="card-header">📄 帖子详情</div>' +
+    '<div class="card-body">' +
+      '<div style="background:#E8F5E9;border:1px solid #A5D6A7;border-radius:6px;padding:10px;margin-bottom:10px;">' +
+        '<span style="font-size:12px;color:#2E7D32;">' + roleIcon + ' ' + post.author + '（' + roleText + '） | ' + post.timestamp + '</span>' +
+      '</div>' +
+      '<h3 style="margin-bottom:8px;">' + post.title + '</h3>' +
+      '<p style="font-size:13px;line-height:1.7;white-space:pre-wrap;">' + post.content + '</p>' +
+    '</div>' +
+    '<div class="card-header light">💬 评论区（' + comments.length + ' 条回复）</div>' +
+    '<div class="card-body"><div class="comment-list">' + commentsHtml + '</div></div>' +
+    '<div class="card-body" style="border-top:1px solid var(--border);">' +
+      '<p class="text-muted mb-2">以 ' + currentUser + ' 的身份发表评论：</p>' +
+      '<textarea id="commentInput" style="width:100%;min-height:60px;padding:10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;resize:vertical;" placeholder="写下你的评论..."></textarea>' +
+      '<div class="btn-group mt-2" style="justify-content:flex-end;">' +
+        '<button class="btn btn-primary btn-sm" onclick="submitComment(' + pid + ')">💬 发表评论</button>' +
+        '<button class="btn btn-gray btn-sm" onclick="closeModal()">✖ 关闭</button>' +
+      '</div>' +
+    '</div>';
+
+  showModal(html);
+}
+
+function submitComment(pid) {
+  var input = document.getElementById('commentInput');
+  if (!input) return;
+  var content = input.value.trim();
+  if (!content) return showToast('评论内容不能为空', 'warning');
+
+  var post = null;
+  for (var i = 0; i < data.shared_posts.length; i++) {
+    if (data.shared_posts[i].pid === pid) { post = data.shared_posts[i]; break; }
+  }
+  if (!post) return;
+  if (!post.comments) post.comments = [];
+
+  post.comments.push({
+    author: currentUser,
+    role: currentRole,
+    content: content,
+    timestamp: now()
+  });
+  saveDataNow();
+  showToast('评论发表成功！', 'success');
+  closeModal();
+  // 重新打开帖子详情（刷新评论列表）
+  setTimeout(function() { showPostDetail(pid); }, 200);
+  refreshPosts();
+}
+
+// ==================== 退出登录 ====================
+function logout() {
+  currentUser = null;
+  currentRole = null;
+  selectedOrderRow = null;
+  selectedVRow = null;
+  selectedReportRow = null;
+  navStack = [{ renderFn: panelHome, title: '🏥 互帮医 · 就医帮扶平台', subtitle: '患者求助 · 志愿者帮扶 · 全民监督 · 社区共享' }];
+  renderPanel(panelHome, '🏥 互帮医 · 就医帮扶平台', '患者求助 · 志愿者帮扶 · 全民监督 · 社区共享');
+  updateStatus();
+  showToast('已退出登录', 'info');
+}
+
+// ==================== 初始化 ====================
+async function init() {
+  // 从服务器加载数据
+  await loadData();
+  updateStatus();
+  startAutoRefresh();
+
+  var navEntry = {
+    renderFn: panelHome,
+    title: '🏥 互帮医 · 就医帮扶平台',
+    subtitle: '患者求助 · 志愿者帮扶 · 全民监督 · 社区共享'
+  };
+  navStack.push(navEntry);
+  renderPanel(panelHome, navEntry.title, navEntry.subtitle);
+
+  // 首次访问显示使用须知（使用 sessionStorage，每个浏览器会话显示一次）
+  if (!sessionStorage.getItem('hubangyi_notice_shown')) {
+    setTimeout(function() {
+      pushPanel(panelNotice, '📜 使用前注意事项', '请仔细阅读以下条款');
+      sessionStorage.setItem('hubangyi_notice_shown', '1');
+    }, 500);
+  }
+
+  console.log('🏥 互帮医 v2.0 服务器版 已就绪');
+  console.log('  - 数据存储于服务器 JSON 文件，多用户共享');
+  console.log('  - 自动每5秒同步数据');
+  console.log('  - 支持 Chrome / Firefox / Edge / Safari 等主流浏览器');
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>
